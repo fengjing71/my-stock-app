@@ -4,7 +4,7 @@ import pandas as pd
 from datetime import datetime, timedelta
 
 st.set_page_config(page_title="我的自选股", page_icon="📈")
-st.title("📈 我的专属股票面板")
+st.title("📈 股票面板")
 
 with st.sidebar:
     st.header("自选股设置")
