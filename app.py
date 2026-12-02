@@ -19,7 +19,7 @@ def get_data(code):
     else:
         ticker = f"{code}.SZ"
         
-    # 获取最近 3 个月的数据，修复 2026 年问题
+    # 获取最近 3 个月的数据
     df = yf.download(ticker, period="3mo", interval="1d")
     
     if df.empty:
@@ -29,7 +29,7 @@ def get_data(code):
     df = df.reset_index()
     df['Date'] = df['Date'].dt.strftime('%Y-%m-%d')
     
-    # 修复雅虎返回的数据结构（如果是多级列名，扁平化它）
+    # 修复雅虎返回的数据结构
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
         
@@ -49,13 +49,13 @@ try:
         change = latest_price - prev_price
         pct_change = (change / prev_price) * 100
         
-        # 展示三个大数字指标（类似股票软件的顶部）
+        # 展示三个大数字指标
         col1, col2, col3 = st.columns(3)
         col1.metric("最新收盘价", f"{latest_price:.2f}")
         col2.metric("涨跌额", f"{change:+.2f}")
         col3.metric("涨跌幅", f"{pct_change:+.2f}%")
         
-        st.divider() # 加一条分割线
+        st.divider() # 分割线
 
         col_left, col_right = st.columns([1, 2])
         with col_left:
