@@ -6,7 +6,6 @@ st.set_page_config(page_title="我的自选股", page_icon="📈")
 
 st.title("📈 我的专属股票面板")
 
-# 侧边栏设置
 with st.sidebar:
     st.header("自选股设置")
     stock_code = st.text_input("输入 A 股代码（如 600519）", "600519")
@@ -20,7 +19,9 @@ def get_data(code):
     prefix = "sh" if code.startswith("6") else "sz"
     url = f"http://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={prefix}{code},day,,,320,qfq"
     
-    response = requests.get(url)
+    # 增加请求头伪装
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+    response = requests.get(url, headers=headers)
     data = response.json()
     
     try:
