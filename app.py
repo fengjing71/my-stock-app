@@ -3,7 +3,7 @@ import yfinance as yf
 import pandas as pd
 from datetime import datetime, timedelta
 
-st.set_page_config(page_title="我的自选股", page_icon="📈")
+st.set_page_config(page_title="选股", page_icon="📈")
 st.title("📈 股票面板")
 
 with st.sidebar:
