@@ -1,9 +1,8 @@
 import streamlit as st
-import requests
+import akshare as ak
 import pandas as pd
 
 st.set_page_config(page_title="我的自选股", page_icon="📈")
-
 st.title("📈 我的专属股票面板")
 
 with st.sidebar:
@@ -14,24 +13,14 @@ with st.sidebar:
 @st.cache_data(ttl=60)
 def get_data(code):
     import time
-    time.sleep(1)
-    
-    prefix = "sh" if code.startswith("6") else "sz"
-    url = f"http://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={prefix}{code},day,,,320,qfq"
-    
-    # 增加请求头伪装
-    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-    response = requests.get(url, headers=headers)
-    data = response.json()
+    time.sleep(1) # 延迟 1 秒
     
     try:
-        raw_data = data["data"][f"{prefix}{code}"]["qfqday"]
-    except KeyError:
-        raw_data = data["data"][f"{prefix}{code}"]["day"]
-        
-    df = pd.DataFrame(raw_data, columns=["日期", "开盘", "收盘", "最高", "最低", "成交量"])
-    df = df[["日期", "收盘"]]
-    return df
+        # 使用东财的新接口（带 _em），获取历史数据
+        df = ak.stock_zh_a_hist_em(symbol=code, period="daily", start_date="20240101", end_date="20241231", adjust="qfq")
+        return df
+    except Exception as e:
+        raise e
 
 st.subheader(f"{stock_name} ({stock_code}) 近期行情")
 
@@ -42,8 +31,9 @@ try:
     else:
         col1, col2 = st.columns(2)
         with col1:
-            st.dataframe(df.tail(10), use_container_width=True)
+            st.dataframe(df[['日期', '收盘']].tail(10), use_container_width=True)
         with col2:
             st.line_chart(df.set_index('日期')['收盘'].tail(30))
 except Exception as e:
-    st.error(f"数据获取失败，请检查代码或稍后再试。")
+    # 为了让报错信息更清晰，直接显示错误
+    st.error(f"获取数据失败: {e}")
